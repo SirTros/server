@@ -284,7 +284,7 @@ const VOICE="89266bab-6e15-455d-8654-e18c440b0656";
 const $=s=>document.querySelector(s);
 const db=window.supabase.createClient(BASE,KEY,{auth:{persistSession:true,autoRefreshToken:true}});
 const app=$("#app"),side=$("#sidebar"),back=$("#backdrop"),welcome=$("#welcome"),chat=$("#chat"),prompt=$("#prompt"),send=$("#send"),history=$("#history"),toast=$("#toast"),settings=$("#settingsModal"),voiceBox=$("#voiceOverlay");
-const STORE="ouskoai.chats.fixed.v1";
+const STORE="ouskoai.conversations.v2";
 let chats=[];try{chats=JSON.parse(localStorage.getItem(STORE)||"[]");}catch{chats=[];}
 if(!Array.isArray(chats))chats=[];
 let active=chats[0]?.id||null,busy=false,stick=true,voiceOn=false,recognition=null,audio=null,audioUrl=null,voiceId=0,listenAgain=false,toastTimer=0;
