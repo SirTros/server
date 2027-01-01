@@ -1,701 +1,1871 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="cs">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Ouško AI</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#212121">
+  <meta name="description" content="OuškoAI – chytrý liščí společník.">
+  <title>OuškoAI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <style>
+    :root{color-scheme:dark;--bg:#212121;--side:#171717;--panel:#2b2b2b;--panel-hover:#303030;--line:#ffffff16;--text:#f4f4f4;--muted:#a3a3a3;--accent:#f29a45;--accent-hover:#ffb36b;--danger:#ff7777}
+    *{box-sizing:border-box}html,body{height:100%;margin:0}body{background:var(--bg);color:var(--text);font-family:'DM Sans',system-ui,sans-serif;overflow:hidden}button,textarea{font:inherit}button{color:inherit}
+    .app{height:100dvh;display:flex}.sidebar{width:280px;background:var(--side);display:flex;flex-direction:column;padding:14px 12px;flex-shrink:0;z-index:5;border-right:1px solid #ffffff08}
+    .side-top{display:flex;align-items:center;justify-content:space-between;padding:3px 4px 18px}.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.4px}.brand-icon{width:34px;height:34px;border-radius:12px;background:linear-gradient(145deg,#ffc27d,#e77b2d);color:#24170f;display:grid;place-items:center}.brand-icon svg{width:21px;height:21px}.side-action,.icon-btn{width:38px;height:38px;border:1px solid transparent;border-radius:11px;background:transparent;display:grid;place-items:center;cursor:pointer;color:#c5c5c5;transition:.18s}.side-action:hover,.icon-btn:hover{background:#ffffff12;color:white}.side-action svg,.icon-btn svg{width:18px;height:18px}
+    .new-chat{display:flex;align-items:center;gap:11px;width:100%;padding:11px 12px;border:1px solid #ffffff22;border-radius:12px;background:transparent;text-align:left;cursor:pointer;font-size:13px;font-weight:600;transition:.18s}.new-chat:hover{background:#ffffff0b}.new-chat svg{width:17px;height:17px;color:var(--accent)}
+    .history-label{font-size:11px;color:#888;padding:23px 10px 9px;font-weight:700;letter-spacing:.7px;text-transform:uppercase}.history{overflow:auto;flex:1;min-height:0}.history-empty{color:#777;font-size:12px;line-height:1.6;padding:8px 10px}.history-item{display:flex;align-items:center;gap:5px;margin:2px 0}.history-select{min-width:0;flex:1;border:0;border-radius:9px;padding:10px;background:transparent;text-align:left;color:#d6d6d6;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}.history-item:hover,.history-item.active{background:#ffffff12}.history-item.active .history-select{color:#fff}.delete-chat{width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:#888;display:grid;place-items:center;cursor:pointer;opacity:0}.history-item:hover .delete-chat{opacity:1}.delete-chat:hover{color:var(--danger);background:#ff77771a}.delete-chat svg{width:15px;height:15px}
+    .side-bottom{padding:12px 8px 2px;border-top:1px solid #ffffff12;color:#777;font-size:11px;line-height:1.5}.side-bottom span{color:#aaa}
+    .main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}.topbar{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid #ffffff0a;flex-shrink:0}.top-left{display:flex;align-items:center;gap:10px}.mobile-menu{display:grid}.top-title{font-size:13px;font-weight:700;color:#e5e5e5}
+    .content{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}.welcome{margin:auto;text-align:center;padding:35px 20px 55px;max-width:680px}.welcome-mark{width:76px;height:76px;border-radius:27px;background:linear-gradient(145deg,#ffc27d,#e77b2d);color:#24170f;display:grid;place-items:center;margin:0 auto 24px;box-shadow:0 15px 48px #e77b2d26}.welcome-mark svg{width:42px;height:42px}.welcome h1{font-size:clamp(27px,4vw,38px);letter-spacing:-1.3px;margin:0 0 11px}.welcome p{font-size:14px;color:#a6a6a6;line-height:1.7;margin:0 0 25px}.suggestions{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}.suggestion{background:#ffffff08;border:1px solid #ffffff1b;border-radius:13px;padding:10px 13px;color:#d1d1d1;font-size:12px;cursor:pointer;transition:.18s}.suggestion:hover{background:#f29a4512;border-color:#f29a4570}
+    .chat{display:none;flex:1;overflow:auto;padding:28px 22px 24px;scroll-behavior:smooth}.chat.active{display:block}.message{display:flex;gap:13px;max-width:790px;margin:0 auto 25px;animation:rise .2s ease}.message.user{justify-content:flex-end}.avatar{width:30px;height:30px;border-radius:50%;flex-shrink:0;background:#f29a4520;color:#ffbd75;display:grid;place-items:center;margin-top:2px}.avatar svg{width:17px;height:17px}.message.user .avatar{display:none}.bubble{max-width:min(83%,690px);font-size:14px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere;color:#e8e8e8}.message.user .bubble{background:#303030;border:1px solid #ffffff12;border-radius:20px;padding:11px 16px;color:#f5f5f5}.message.error .bubble{color:#ffaaa3;background:#ff777710;border:1px solid #ff77772b;border-radius:12px;padding:10px 13px}.typing{display:inline-flex;gap:5px;padding:9px 2px}.typing i{width:6px;height:6px;border-radius:50%;background:#c9a17c;animation:pulse 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+    .composer-area{padding:12px 20px max(18px,env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 15%);flex-shrink:0}.composer{max-width:790px;margin:auto;border:1px solid #ffffff28;background:#2b2b2b;border-radius:25px;padding:10px 11px 10px 18px;display:flex;align-items:flex-end;gap:10px;box-shadow:0 12px 35px #0002;transition:.18s}.composer:focus-within{border-color:#a66a3c;box-shadow:0 0 0 3px #f29a4510}textarea{flex:1;resize:none;outline:0;border:0;background:transparent;color:var(--text);min-height:28px;max-height:160px;padding:7px 0;line-height:1.5;font-size:14px}textarea::placeholder{color:#929292}.send{width:39px;height:39px;border:0;border-radius:50%;background:#f1f1f1;color:#202020;display:grid;place-items:center;cursor:pointer;flex-shrink:0;transition:.18s}.send:hover{background:#fff;transform:translateY(-1px)}.send:disabled{opacity:.35;cursor:default;transform:none}.send svg{width:19px;height:19px}.composer-note{text-align:center;color:#777;font-size:10px;margin:9px 0 0}
+    .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,15px);opacity:0;pointer-events:none;background:#343434;border:1px solid #ffffff20;padding:11px 15px;border-radius:12px;font-size:12px;transition:.2s;z-index:10;max-width:calc(100vw - 30px);text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}.backdrop{display:none}
+    .top-actions{display:flex;align-items:center;gap:10px}.api-button{display:flex;align-items:center;gap:8px;border:1px solid #ffffff20;background:#ffffff08;color:#ddd;padding:8px 11px;border-radius:11px;font-size:12px;cursor:pointer}.api-button:hover{background:#ffffff12}.api-button svg{width:15px;height:15px;color:#ffbd75}
+    .modal-back{position:fixed;inset:0;background:#000a;display:none;place-items:center;padding:18px;z-index:20}.modal-back.show{display:grid}.modal{width:min(440px,100%);background:#242424;border:1px solid #ffffff20;border-radius:20px;padding:22px;box-shadow:0 24px 80px #0009}.modal h2{font-size:19px;margin:0 0 8px}.modal p{font-size:13px;color:#aaa;line-height:1.6;margin:0 0 16px}.modal label{display:block;font-size:12px;color:#ddd;margin:12px 0 7px}.modal input{width:100%;border:1px solid #ffffff25;background:#171717;color:#fff;border-radius:11px;padding:12px;font:inherit;font-size:13px;outline:none}.modal input:focus{border-color:#d58b4c}.modal-actions{display:flex;gap:8px;margin-top:16px}.modal-actions button{flex:1;padding:11px;border-radius:11px;border:1px solid #ffffff20;background:#ffffff0b;cursor:pointer;font-size:13px}.modal-actions .primary{background:#f29a45;color:#21150e;border-color:#f29a45;font-weight:700}.modal-note{font-size:11px!important;color:#888!important;margin:13px 0 0!important}
+    @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@keyframes pulse{0%,60%,100%{opacity:.35;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+    @media(max-width:720px){.sidebar{position:fixed;left:0;top:0;bottom:0;width:min(290px,86vw);transform:translateX(-102%);transition:transform .22s ease;box-shadow:15px 0 50px #0005}.sidebar.open{transform:translateX(0)}.backdrop.show{display:block;position:fixed;inset:0;background:#0009;z-index:4}.mobile-menu{display:grid}.topbar{padding:0 13px}.chat{padding:22px 14px}.composer-area{padding-left:12px;padding-right:12px}.welcome{padding:30px 18px 45px}.welcome p{font-size:13px}.suggestion{font-size:11px}.delete-chat{opacity:1}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 
-<style>
-*{
-    box-sizing:border-box;
-}
+    /* Jemné vizuální doladění OuškoAI */
+    body{background:radial-gradient(ellipse at 72% -18%,#75431f38 0,transparent 42%),radial-gradient(ellipse at 8% 105%,#39271930 0,transparent 38%),var(--bg)}
+    .sidebar{background:linear-gradient(180deg,#191919 0%,#151515 100%);border-right:1px solid #ffffff12}
+    .brand-icon,.welcome-mark{box-shadow:0 12px 38px #e77b2d2b, inset 0 1px 0 #ffffff66}
+    .topbar{background:#202020b8;backdrop-filter:blur(16px);border-bottom-color:#ffffff12}
+    .api-button{border-color:#72bd8b35;background:#72bd8b0d;color:#c5e8d0}
+    .api-button svg{color:#8ed6a7}
+    .welcome-mark{position:relative}
+    .welcome-mark:after{content:"";position:absolute;inset:-7px;border:1px solid #f29a4530;border-radius:32px;pointer-events:none}
+    .welcome h1{background:linear-gradient(100deg,#fff 15%,#ffd1a4 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .suggestion{background:linear-gradient(145deg,#ffffff0b,#ffffff05);border-color:#ffffff20;box-shadow:0 5px 18px #00000014}
+    .suggestion:hover{transform:translateY(-2px);box-shadow:0 9px 24px #0003}
+    .composer{background:linear-gradient(145deg,#303030,#262626);border-color:#ffffff30;box-shadow:0 18px 48px #0004, inset 0 1px 0 #ffffff0b}
+    .composer{align-items:center}
+    .send{background:linear-gradient(145deg,#ffd2a5,#ed984b);box-shadow:0 4px 14px #e77b2d35}
+    .send:hover{background:linear-gradient(145deg,#ffe0c1,#ffad66)}
+    .message:not(.user) .bubble{color:#f0ece8}
+    .avatar{box-shadow:inset 0 0 0 1px #f29a4530}
+    @media(max-width:720px){.topbar{background:#202020ed}.welcome-mark{width:70px;height:70px}.composer{border-radius:22px}}
 
-body{
-    margin:0;
-    min-height:100vh;
-    font-family:Arial,sans-serif;
-    background:#111;
-    color:white;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-}
+    /* Přehlednější horní lišta, zaoblení a animace */
+    .sidebar{border-radius:0 28px 28px 0}
+    .new-chat,.history-item,.history-select,.side-action,.icon-btn,.api-button{border-radius:16px}
+    .topbar{height:66px;margin:10px 18px 0;padding:0 14px;border:1px solid #ffffff14;border-radius:22px;box-shadow:0 10px 30px #0003;animation:drop .5s ease backwards}
+    .top-left{min-width:0}.top-mark{width:40px;height:40px;border-radius:15px;flex-shrink:0;background:linear-gradient(145deg,#ffc27d,#e77b2d);color:#24170f;display:grid;place-items:center;box-shadow:0 6px 18px #e77b2d30}.top-mark svg{width:21px;height:21px}
+    .top-text{min-width:0}.top-title{max-width:46vw;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .top-sub{display:flex;align-items:center;gap:6px;font-size:11px;color:#8ed6a7;margin-top:3px}.dot{width:7px;height:7px;border-radius:50%;background:#8ed6a7;animation:ping 2s infinite}
+    .message.user .bubble{border-radius:22px 22px 6px 22px}
+    .message:not(.user) .bubble{background:#ffffff08;border:1px solid #ffffff0d;border-radius:22px 22px 22px 6px;padding:11px 16px}
+    .message{animation:rise .35s cubic-bezier(.2,.8,.3,1) backwards}
+    .composer{border-radius:30px}.suggestion{border-radius:16px}.toast{border-radius:16px}
+    .modal{border-radius:28px;animation:pop .3s cubic-bezier(.2,.9,.3,1.2)}.modal input,.modal-actions button{border-radius:15px}
+    .modal-back.show{animation:fade .2s ease}
+    .brand-icon{animation:float 5s ease-in-out infinite}.welcome-mark{animation:float 4s ease-in-out infinite}
+    .welcome h1,.welcome p{animation:rise .6s ease backwards}.welcome p{animation-delay:.1s}
+    .suggestion{animation:rise .5s ease backwards}.suggestion:nth-child(2){animation-delay:.08s}.suggestion:nth-child(3){animation-delay:.16s}.suggestion:nth-child(4){animation-delay:.24s}
+    .history-item{animation:slide .3s ease backwards}
+    .new-chat:hover,.api-button:hover{transform:translateY(-1px)}
+    button{transition:transform .15s,background .18s,opacity .18s,border-color .18s}button:active{transform:scale(.95)}
+    .send.idle{opacity:.45}
+    @keyframes drop{from{opacity:0;transform:translateY(-14px)}}@keyframes float{50%{transform:translateY(-6px)}}
+    @keyframes ping{0%{box-shadow:0 0 0 0 #8ed6a799}70%,100%{box-shadow:0 0 0 7px #8ed6a700}}
+    @keyframes pop{from{opacity:0;transform:scale(.9)}}@keyframes slide{from{opacity:0;transform:translateX(-10px)}}@keyframes fade{from{opacity:0}}
+    @media(max-width:720px){.sidebar{border-radius:0 24px 24px 0}.topbar{margin:8px 10px 0;height:60px}.top-mark,.top-sub{display:none}.top-title{max-width:40vw}.api-button span{display:none}.api-button{padding:9px}}
 
-.app{
-    width:min(600px,94vw);
-    background:#1c1c1c;
-    border:1px solid #333;
-    border-radius:24px;
-    padding:28px;
-    text-align:center;
-    box-shadow:0 20px 60px rgba(0,0,0,.5);
-}
-
-.ousko{
-    font-size:80px;
-    margin-bottom:5px;
-}
-
-h1{
-    margin:0;
-    font-size:32px;
-}
-
-.subtitle{
-    color:#aaa;
-    margin:8px 0 25px;
-}
-
-.status{
-    padding:18px;
-    border-radius:16px;
-    background:#252525;
-    margin-bottom:20px;
-    font-size:18px;
-}
-
-.dot{
-    width:13px;
-    height:13px;
-    display:inline-block;
-    border-radius:50%;
-    background:#777;
-    margin-right:8px;
-}
-
-.dot.ready{
-    background:#4caf50;
-}
-
-.dot.listening{
-    background:#ff8c32;
-}
-
-.dot.speaking{
-    background:#42a5f5;
-}
-
-button{
-    width:100%;
-    padding:16px;
-    border:0;
-    border-radius:14px;
-    background:#ff8c32;
-    color:white;
-    font-size:18px;
-    font-weight:bold;
-    cursor:pointer;
-}
-
-button:hover{
-    background:#ff9f4d;
-}
-
-button:disabled{
-    opacity:.5;
-    cursor:not-allowed;
-}
-
-.answer{
-    margin-top:20px;
-    padding:18px;
-    background:#252525;
-    border-radius:16px;
-    text-align:left;
-    min-height:70px;
-    line-height:1.5;
-}
-
-.small{
-    color:#888;
-    font-size:13px;
-    margin-top:18px;
-}
-
-.wake{
-    color:#ff9f4d;
-    font-weight:bold;
-}
-</style>
+    /* v3 – modernější vzhled, nastavení, přilétání a mizení prvků */
+    .app{padding:10px;gap:10px}
+    .sidebar{height:100%;border-radius:26px;border:1px solid #ffffff12;transition:margin-left .4s cubic-bezier(.3,.8,.2,1),opacity .3s ease;animation:flyL .7s cubic-bezier(.2,.9,.25,1) backwards}
+    .app.collapsed .sidebar{margin-left:-292px;opacity:0;pointer-events:none}
+    .main{background:radial-gradient(ellipse at 70% -10%,#75431f30,transparent 45%),#1c1c1c;border:1px solid #ffffff10;border-radius:26px;overflow:hidden}
+    .topbar{margin:10px 12px 0;background:#262626cc}
+    .composer-area{background:linear-gradient(transparent,#1c1c1c 18%)}
+    .composer{border-radius:32px;backdrop-filter:blur(14px)}.send{width:42px;height:42px}
+    .top-actions{gap:6px}.top-actions .icon-btn,.topbar .mobile-menu{border-color:#ffffff14;background:#ffffff08;border-radius:15px}
+    .top-actions .icon-btn:hover,.topbar .mobile-menu:hover{background:#f29a4520;border-color:#f29a4550;color:#ffbd75}
+    .history-select{display:flex;align-items:center;gap:9px;border-radius:14px}.history-select svg{width:15px;height:15px;flex-shrink:0;opacity:.55}.history-select span{overflow:hidden;text-overflow:ellipsis}
+    .history-item.active{background:linear-gradient(90deg,#f29a4522,#ffffff0a);box-shadow:inset 2px 0 0 var(--accent)}
+    .side-bottom{display:flex;flex-direction:column;gap:6px;padding:12px 0 2px}
+    .side-settings{display:flex;align-items:center;gap:11px;width:100%;border:0;background:transparent;border-radius:14px;padding:10px 12px;font-size:13px;font-weight:600;cursor:pointer}.side-settings:hover{background:#ffffff12}.side-settings svg{width:17px;height:17px;color:var(--accent)}.side-bottom .side-settings span{color:#ddd}
+    .side-note{display:flex;align-items:center;gap:7px;padding:0 12px 4px;font-size:11px;color:#777}.side-note svg{width:13px;height:13px;flex-shrink:0}.side-note em{font-style:normal}
+    .suggestion{display:inline-flex;align-items:center;gap:8px;padding:11px 15px}.suggestion svg{width:15px;height:15px;color:var(--accent)}
+    /* nastavení */
+    .modal-back{backdrop-filter:blur(8px)}
+    .modal{width:min(460px,100%);background:linear-gradient(160deg,#2b2b2bee,#1f1f1ff2);backdrop-filter:blur(22px);padding:20px;border-radius:28px}
+    .modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+    .modal h2{display:flex;align-items:center;gap:10px;margin:0;font-size:19px;letter-spacing:-.4px}.modal h2 svg{width:20px;height:20px;color:var(--accent)}
+    .set-group{background:#ffffff08;border:1px solid #ffffff10;border-radius:20px;margin-bottom:12px;overflow:hidden}
+    .modal .set-row{display:flex;align-items:center;gap:12px;width:100%;margin:0;padding:13px 14px;background:transparent;border:0;border-bottom:1px solid #ffffff0c;border-radius:0;text-align:left;font-size:13px;color:inherit;cursor:pointer;transition:background .18s}
+    .modal .set-row:last-child{border-bottom:0}.modal .set-row:hover{background:#ffffff08}
+    .set-ic{width:36px;height:36px;border-radius:12px;background:#f29a4518;color:#ffbd75;display:grid;place-items:center;flex-shrink:0}.set-ic svg{width:18px;height:18px}
+    .set-text{flex:1;min-width:0}.set-text b{display:block;font-size:13px;font-weight:600}.set-text small{display:block;font-size:11px;color:#8d8d8d;margin-top:2px}
+    .set-badge{display:flex;align-items:center;gap:5px;font-size:11px;color:#8ed6a7;background:#72bd8b14;border:1px solid #72bd8b30;padding:5px 9px;border-radius:99px}.set-badge svg{width:13px;height:13px}
+    .set-danger .set-ic{background:#ff77771a;color:var(--danger)}.set-danger>svg{width:17px;height:17px;color:#777}
+    .modal input.switch{-webkit-appearance:none;appearance:none;width:44px;height:26px;padding:0;margin:0;border:0;border-radius:99px;background:#ffffff1f;position:relative;cursor:pointer;flex-shrink:0;transition:background .25s}
+    .modal input.switch:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .28s cubic-bezier(.3,1.4,.5,1)}
+    .modal input.switch:checked{background:linear-gradient(145deg,#ffb36b,#e77b2d)}.modal input.switch:checked:after{transform:translateX(18px)}
+    /* přilétání prvků při načtení a odlétání úvodu */
+    .topbar{animation:flyT .7s .1s cubic-bezier(.2,.9,.25,1) backwards}
+    .side-top{animation:flyL .6s .15s cubic-bezier(.2,.9,.25,1) backwards}.new-chat{animation:flyL .6s .25s cubic-bezier(.2,.9,.25,1) backwards}.history-label{animation:flyL .6s .32s cubic-bezier(.2,.9,.25,1) backwards}.side-bottom{animation:flyL .6s .4s cubic-bezier(.2,.9,.25,1) backwards}
+    .top-left>*{animation:flyT .6s .2s cubic-bezier(.2,.9,.25,1) backwards}.top-left>*:nth-child(2){animation-delay:.28s}.top-left>*:nth-child(3){animation-delay:.36s}
+    .top-actions>*{animation:flyT .6s .35s cubic-bezier(.2,.9,.25,1) backwards}.top-actions>*:nth-child(2){animation-delay:.43s}
+    .composer-area{animation:flyB .7s .3s cubic-bezier(.2,.9,.25,1) backwards}
+    .welcome-mark{animation:flyPop .8s .2s cubic-bezier(.2,.9,.25,1) backwards,float 4s 1s ease-in-out infinite}
+    .welcome h1{animation-delay:.35s}.welcome p{animation-delay:.45s}.suggestion:nth-child(1){animation-delay:.55s}.suggestion:nth-child(2){animation-delay:.63s}.suggestion:nth-child(3){animation-delay:.71s}
+    .welcome.leaving{animation:flyOut .32s ease forwards}
+    @keyframes flyL{from{opacity:0;transform:translateX(-44px)}}@keyframes flyT{from{opacity:0;transform:translateY(-28px)}}@keyframes flyB{from{opacity:0;transform:translateY(36px)}}
+    @keyframes flyPop{from{opacity:0;transform:scale(.55) rotate(-10deg)}}@keyframes flyOut{to{opacity:0;transform:translateY(-26px) scale(.96)}}
+  </style>
 </head>
 
-<body>
+    <body>
+  <div class="app" id="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="side-top">
+        <div class="brand">
+          <div class="brand-icon"><i data-lucide="paw-print"></i></div>
+          <span>OuškoAI</span>
+        </div>
+        <button class="side-action" id="collapseSidebar" title="Sbalit panel"><i data-lucide="panel-left-close"></i></button>
+      </div>
 
-<div class="app">
+      <button class="new-chat" id="newChat">
+        <i data-lucide="plus"></i>
+        <span>Nový chat</span>
+      </button>
 
-    <div class="ousko">🦊</div>
+      <div class="history-label">Historie chatů</div>
+      <div class="history" id="history">
+        <div class="history-empty">Zatím tu nic není.</div>
+      </div>
 
-    <h1>Ouško AI</h1>
+      <div class="side-bottom">
+        <button class="side-settings" id="openSettings">
+          <i data-lucide="settings"></i>
+          <span>Nastavení</span>
+        </button>
+        <div class="side-note">
+          <i data-lucide="shield-check"></i>
+          <em>Soukromý prostor OuškoAI</em>
+        </div>
+      </div>
+    </aside>
 
-    <div class="subtitle">
-        Hlasový asistent
+    <div class="backdrop" id="backdrop"></div>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="top-left">
+          <button class="icon-btn mobile-menu" id="mobileMenu" title="Menu">
+            <i data-lucide="menu"></i>
+          </button>
+          <div class="top-mark"><i data-lucide="paw-print"></i></div>
+          <div class="top-text">
+            <div class="top-title" id="topTitle">Nový chat</div>
+            <div class="top-sub"><span class="dot"></span> OuškoAI je připraven</div>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button class="api-button" id="statusButton" title="Stav připojení">
+            <i data-lucide="activity"></i>
+            <span id="statusText">Kontrola připojení</span>
+          </button>
+          <button class="icon-btn" id="topSettings" title="Nastavení">
+            <i data-lucide="settings"></i>
+          </button>
+        </div>
+      </header>
+
+      <section class="content">
+        <div class="welcome" id="welcome">
+          <div class="welcome-mark"><i data-lucide="paw-print"></i></div>
+          <h1>Ahoj! Já jsem OuškoAI.</h1>
+          <p>Jsem tvoje malá liščí AI. Můžeme si povídat, něco vymýšlet nebo společně řešit různé projekty.</p>
+          <div class="suggestions">
+            <button class="suggestion" data-prompt="Ahoj Ouško!"><i data-lucide="message-circle"></i> Pozdravit Ouška</button>
+            <button class="suggestion" data-prompt="Pojďme něco naplánovat."><i data-lucide="calendar-days"></i> Něco naplánovat</button>
+            <button class="suggestion" data-prompt="Pomoz mi s programováním."><i data-lucide="code"></i> Programování</button>
+          </div>
+        </div>
+
+        <div class="chat" id="chat"></div>
+      </section>
+
+      <div class="composer-area">
+        <div class="composer" id="composer">
+          <textarea id="prompt" rows="1" placeholder="Napiš Ouškovi zprávu…" autocomplete="off"></textarea>
+          <button class="voice-button" id="voiceButton" type="button" title="Hlasový režim" aria-label="Hlasový režim">
+            <i data-lucide="mic"></i>
+          </button>
+          <button class="send" id="send" disabled title="Odeslat">
+            <i data-lucide="arrow-up"></i>
+          </button>
+        </div>
+        <div class="composer-note">OuškoAI může občas udělat chybu. Důležité informace si ověř.</div>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-back" id="settingsModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2><i data-lucide="settings"></i> Nastavení</h2>
+        <button class="icon-btn" id="closeSettings" title="Zavřít"><i data-lucide="x"></i></button>
+      </div>
+
+      <div class="set-group">
+        <button class="set-row" id="memorySetting">
+          <div class="set-ic"><i data-lucide="brain"></i></div>
+          <div class="set-text">
+            <b>Paměť Ouška</b>
+            <small>Správa uložených informací</small>
+          </div>
+          <span class="set-badge"><i data-lucide="check-circle"></i> Aktivní</span>
+        </button>
+        <button class="set-row" id="clearMemory">
+          <div class="set-ic"><i data-lucide="eraser"></i></div>
+          <div class="set-text">
+            <b>Vymazat paměť</b>
+            <small>Smazat zapamatované informace</small>
+          </div>
+          <i data-lucide="chevron-right"></i>
+        </button>
+      </div>
+
+      <div class="set-group">
+        <button class="set-row" id="clearHistory">
+          <div class="set-ic"><i data-lucide="messages-square"></i></div>
+          <div class="set-text">
+            <b>Vymazat historii</b>
+            <small>Smazat všechny místní konverzace</small>
+          </div>
+          <i data-lucide="chevron-right"></i>
+        </button>
+      </div>
+
+      <div class="set-group">
+        <div class="set-row">
+          <div class="set-ic"><i data-lucide="info"></i></div>
+          <div class="set-text">
+            <b>OuškoAI-10</b>
+            <small>Osobní AI projekt od SirTros</small>
+          </div>
+          <span class="set-badge">Verze 1.0</span>
+        </div>
+      </div>
     </div>
+  </div>
 
-    <div class="status" id="status">
-        <span class="dot" id="dot"></span>
-        <span id="statusText">Mikrofon není povolen</span>
+  <div class="voice-overlay" id="voiceOverlay" role="dialog" aria-modal="true" aria-label="Hlasový režim OuškoAI">
+    <div class="voice-card">
+      <button class="voice-close" id="voiceClose" type="button" aria-label="Zavřít hlasový režim">
+        <i data-lucide="x"></i>
+      </button>
+      <div class="voice-status" id="voiceStatus">Připravuji mikrofon…</div>
+      <div class="voice-paw" id="voicePaw"><i data-lucide="paw-print"></i></div>
+      <div class="voice-hint" id="voiceHint">Mluv na Ouška.</div>
+      <button class="voice-toggle" id="voiceToggle" type="button">Vypnout hlasový režim</button>
     </div>
+  </div>
 
-    <button id="startButton">
-        🎤 Povolit mikrofon a spustit Ouška
-    </button>
+  <div class="toast" id="toast"></div>
 
-    <div class="answer" id="answer">
-        Ouško čeká... 🦊
+        <div class="modal-back" id="apiModal" role="dialog" aria-modal="true" aria-labelledby="apiModalTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="apiModalTitle"><i data-lucide="settings-2"></i>Nastavení</h2>
+      <button class="icon-btn" id="closeApiModal" type="button" aria-label="Zavřít" title="Zavřít"><i data-lucide="x"></i></button>
     </div>
-
-    <div class="small">
-        Po spuštění řekni:
-        <span class="wake">„Hey Ouško“</span>
+    <div class="set-group">
+      <div class="set-row"><span class="set-ic"><i data-lucide="server"></i></span><div class="set-text"><b>OuškoAI</b><small>Chatbot na webu</small></div><span class="set-badge"><i data-lucide="shield-check"></i>Online</span></div>
     </div>
-
+    <div class="set-group">
+      <button class="set-row set-danger" id="clearMem" type="button"><span class="set-ic"><i data-lucide="brain"></i></span><div class="set-text"><b>Smazat paměť Ouška</b><small id="memCount"></small></div><i data-lucide="chevron-right"></i></button>
+      <div class="set-row"><span class="set-ic"><i data-lucide="a-large-small"></i></span><div class="set-text"><b>Velikost textu</b><small>Platí pro celý chat</small></div><select id="optSize" class="set-select"><option value="0.92">Malý</option><option value="1">Střední</option><option value="1.12">Velký</option></select></div>
+    </div>
+    <div class="set-group">
+      <label class="set-row" for="optTyping"><span class="set-ic"><i data-lucide="type"></i></span><div class="set-text"><b>Psaní odpovědi</b><small>Text se objevuje postupně</small></div><input type="checkbox" id="optTyping" class="switch"></label>
+      <label class="set-row" for="optMotion"><span class="set-ic"><i data-lucide="wand-sparkles"></i></span><div class="set-text"><b>Animace rozhraní</b><small>Přilétání a mizení prvků</small></div><input type="checkbox" id="optMotion" class="switch"></label>
+    </div>
+    <div class="set-group">
+      <button class="set-row set-danger" id="clearAll" type="button"><span class="set-ic"><i data-lucide="trash-2"></i></span><div class="set-text"><b>Smazat všechny konverzace</b><small>Nelze vrátit zpět</small></div><i data-lucide="chevron-right"></i></button>
+    </div>
+    <p class="modal-note">OuškoAI od SirTrose</p>
+  </div>
 </div>
 
-<script src="ai.js"></script>
-
 <script>
+  // Veřejný publishable klíč je určený pro web; tajný Groq klíč zůstává na serveru (Supabase tabulka AI, sloupec API).
+  const SUPABASE_URL = "https://knpkaoddloxtzdtzwjle.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_6_Qh3KpwhahrywU2o2irDg_ffK-MP3z";
 
-let recognition;
+  const supabaseClient = window.supabase?.createClient
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+      })
+    : null;
 
-let running = false;
-let listeningForCommand = false;
-let speaking = false;
+  const STORAGE_KEY = "ouskoai.conversations.v2";
+  const $ = (selector) => document.querySelector(selector);
+  const sidebar = $("#sidebar"), backdrop = $("#backdrop"), welcome = $("#welcome"), chat = $("#chat");
+  const promptBox = $("#prompt"), sendButton = $("#send"), historyList = $("#historyList"), toast = $("#toast");
+  const rateLimitBanner = $("#rateLimitBanner"), rateLimitTime = $("#rateLimitTime");
 
-const startButton =
-    document.getElementById("startButton");
+  const RATE_LIMIT_KEY = "ouskoai.rateLimitUntil.v1";
+  let rateLimitUntil = 0, rateLimitTimer = null, rateLimitStartedAt = 0;
 
-const statusText =
-    document.getElementById("statusText");
+  try {
+    rateLimitUntil = Math.max(0, Number(localStorage.getItem(RATE_LIMIT_KEY)) || 0);
+  } catch {}
 
-const dot =
-    document.getElementById("dot");
+  let conversations = loadConversations();
+  let activeId = null;
+  let busy = false;
+  let stick = true;
 
-const answer =
-    document.getElementById("answer");
+  const SETTINGS_KEY = "ouskoai.settings.v1";
+  const settings = { typing: true, motion: true, size: "1" };
 
+  try {
+    Object.assign(settings, JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}"));
+  } catch {}
 
-function setStatus(text,type=""){
+  const MEM_KEY = "ouskoai.memory.v2";
+  let memory = [];
 
-    statusText.textContent=text;
+  try {
+    const m = JSON.parse(localStorage.getItem(MEM_KEY) || "null");
+    if (Array.isArray(m)) memory = m.filter(x => typeof x === "string").slice(-60);
+  } catch {}
 
-    dot.className="dot";
+  if (!memory.length) {
+    try {
+      const o = JSON.parse(localStorage.getItem("ouskoai.memory.v1") || "{}");
+      if (o.name) memory.push("Jméno: " + o.name);
+      if (o.about) memory.push("O uživateli: " + o.about);
+      if (o.style) memory.push("Styl odpovědí: " + o.style);
+      if (o.notes) memory.push("Pokyny: " + o.notes);
+    } catch {}
+  }
 
-    if(type){
-        dot.classList.add(type);
-    }
+  function saveMemory() {
+    try {
+      localStorage.setItem(MEM_KEY, JSON.stringify(memory));
+    } catch {}
+  }
 
-}
+  function userName() {
+    const f = memory.find(x => /^Jméno:/i.test(x));
+    return f ? f.replace(/^Jméno:\s*/i, "").trim() : "";
+  }
 
+  function applyMemory() {
+    const n = userName();
+    $(".welcome p").textContent = n
+      ? "Co dnes společně vymyslíme, " + n + "?"
+      : "Co dnes společně vymyslíme?";
 
-function showAnswer(text){
+    $("#memCount").textContent = memory.length
+      ? "Uloženo " + memory.length + (memory.length < 5 ? " informace" : " informací")
+      : "Zatím nic neuloženo";
+  }
 
-    answer.textContent=text;
+  function memoryContext() {
+    const known = memory.length
+      ? " Co už o uživateli víš: " + memory.slice(-60).join("; ") + "."
+      : "";
 
-}
+    return "[Interní pokyn, nezmiňuj ho: Jsi OuškoAI, odpovídej přirozeně, přátelsky, věcně a jako běžná konverzační AI. Využívej předchozí zprávy i uloženou paměť, neopakuj zbytečně otázky a nevymýšlej si fakta. Když se dozvíš trvalou a užitečnou informaci o uživateli (zájmy, projekty, preference, zařízení, dlouhodobé plány nebo způsob komunikace), připoj na úplný konec odpovědi nový řádek ve tvaru [[PAMĚŤ: stručný fakt]] (jméno vždy jako „Jméno: X“). Neukládej jednorázové nebo citlivé údaje a neopakuj již uložené informace." + known + "]\n\n";
+  }
 
+  function extractMemory(reply) {
+    const facts = [];
 
-/*
-==================================================
-  TEXT TO SPEECH
-==================================================
-*/
+    const clean = reply
+      .replace(/\[\[\s*PAM[ĚE][ŤT]\s*:\s*([^\]]{2,160})\]\]/gi, (_, f) => {
+        facts.push(f.trim());
+        return "";
+      })
+      .replace(/\[\[\s*PAM[^\]]*$/i, "")
+      .trimEnd();
 
-function speak(text){
+    let changed = false;
 
-    return new Promise(resolve=>{
+    facts.forEach(f => {
+      if (!f || memory.some(m => m.toLowerCase() === f.toLowerCase())) return;
 
-        if(!("speechSynthesis" in window)){
+      if (/^Jméno:/i.test(f)) {
+        memory = memory.filter(m => !/^Jméno:/i.test(m));
+      }
 
-            resolve();
-            return;
-
-        }
-
-        speechSynthesis.cancel();
-
-        const utterance =
-            new SpeechSynthesisUtterance(text);
-
-        utterance.lang="cs-CZ";
-        utterance.rate=1;
-        utterance.pitch=1;
-        utterance.volume=1;
-
-        speaking=true;
-
-        setStatus(
-            "Ouško odpovídá...",
-            "speaking"
-        );
-
-        utterance.onend=()=>{
-
-            speaking=false;
-
-            resolve();
-
-            if(running){
-                waitForWakeWord();
-            }
-
-        };
-
-        utterance.onerror=()=>{
-
-            speaking=false;
-
-            resolve();
-
-            if(running){
-                waitForWakeWord();
-            }
-
-        };
-
-        speechSynthesis.speak(
-            utterance
-        );
-
+      memory.push(f);
+      changed = true;
     });
 
-}
+    if (memory.length > 60) memory = memory.slice(-60);
 
-
-/*
-==================================================
-  NORMALIZACE
-==================================================
-*/
-
-function normalize(text){
-
-    return text
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g,"")
-        .trim();
-
-}
-
-
-/*
-==================================================
-  WAKE WORD
-==================================================
-*/
-
-function isWakeWord(text){
-
-    const t=normalize(text);
-
-    return (
-        t.includes("hey ousko") ||
-        t.includes("hej ousko") ||
-        t.includes("hey ousku") ||
-        t.includes("hej ousku") ||
-        t.includes("ousko")
-    );
-
-}
-
-
-/*
-==================================================
-  VYTAŽENÍ OTÁZKY ZA WAKE WORD
-==================================================
-*/
-
-function removeWakeWord(text){
-
-    return text
-        .replace(
-            /hey\s+ouško/gi,
-            ""
-        )
-        .replace(
-            /hej\s+ouško/gi,
-            ""
-        )
-        .replace(
-            /hey\s+oušku/gi,
-            ""
-        )
-        .replace(
-            /hej\s+oušku/gi,
-            ""
-        )
-        .replace(
-            /ouško/gi,
-            ""
-        )
-        .trim();
-
-}
-
-
-/*
-==================================================
-  VYTVOŘENÍ RECOGNITION
-==================================================
-*/
-
-function createRecognition(){
-
-    const SpeechRecognition =
-        window.SpeechRecognition ||
-        window.webkitSpeechRecognition;
-
-    if(!SpeechRecognition){
-
-        setStatus(
-            "Tento prohlížeč nepodporuje rozpoznávání hlasu."
-        );
-
-        startButton.disabled=true;
-
-        return false;
-
+    if (changed) {
+      saveMemory();
+      applyMemory();
     }
 
-    recognition =
-        new SpeechRecognition();
+    return clean;
+  }
 
-    recognition.lang="cs-CZ";
+  function setMarkdown(el, text, final = true) {
+    if (!window.marked || !window.DOMPurify) {
+      el.classList.remove("md");
+      el.textContent = text;
+      return;
+    }
 
-    recognition.continuous=true;
+    el.classList.add("md");
+    el.innerHTML = DOMPurify.sanitize(marked.parse(text, { gfm: true, breaks: true }));
 
-    recognition.interimResults=false;
+    el.querySelectorAll("a").forEach(a => {
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+    });
 
-    recognition.maxAlternatives=1;
+    el.querySelectorAll("table").forEach(t => {
+      const w = document.createElement("div");
+      w.className = "table-wrap";
+      t.replaceWith(w);
+      w.append(t);
+    });
 
+    el.querySelectorAll("pre").forEach(pre => wrapCode(pre, final));
 
-    recognition.onstart=()=>{
+    if (final) icons();
+  }
 
-        if(!running) return;
+  function wrapCode(pre, final) {
+    const code = pre.querySelector("code") || pre;
+    const lang = ((code.className.match(/language-([\w+#-]+)/) || [])[1]) || "";
 
-        setStatus(
-            "Čekám na „Hey Ouško“...",
-            "ready"
-        );
-
-    };
-
-
-    recognition.onresult=async event=>{
-
-        if(!running) return;
-
-        const result =
-            event.results[
-                event.results.length-1
-            ];
-
-        if(!result.isFinal) return;
-
-        const text =
-            result[0].transcript.trim();
-
-        console.log(
-            "Ouško slyšelo:",
-            text
-        );
-
-
-        /*
-        ------------------------------------------
-        ČEKÁME NA HEY OUŠKO
-        ------------------------------------------
-        */
-
-        if(!listeningForCommand){
-
-            if(isWakeWord(text)){
-
-                listeningForCommand=true;
-
-                setStatus(
-                    "👂 Poslouchám...",
-                    "listening"
-                );
-
-                showAnswer(
-                    "Slyším tě. 🦊"
-                );
-
-                /*
-                Pokud byla otázka rovnou za
-                „Hey Ouško“, zpracujeme ji.
-                */
-
-                const command =
-                    removeWakeWord(text);
-
-                if(command){
-
-                    await processCommand(
-                        command
-                    );
-
-                }
-
-            }
-
-            return;
-
+    if (final && window.hljs) {
+      try {
+        if (lang && hljs.getLanguage(lang)) {
+          code.className = "language-" + lang;
+          hljs.highlightElement(code);
+        } else if (!lang) {
+          hljs.highlightElement(code);
         }
+      } catch {}
+    }
 
+    const win = document.createElement("div");
+    win.className = "code-window";
 
-        /*
-        ------------------------------------------
-        UŽ JSME AKTIVNÍ
-        ------------------------------------------
-        */
+    const bar = document.createElement("div");
+    bar.className = "code-bar";
+    bar.innerHTML = '<span class="dots"><i></i><i></i><i></i></span><span class="code-lang"></span><button type="button" class="code-copy"><i data-lucide="copy"></i><span>Kopírovat</span></button>';
 
-        await processCommand(text);
+    bar.querySelector(".code-lang").textContent = lang || "kód";
 
-    };
+    const btn = bar.querySelector(".code-copy");
 
+    btn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        btn.classList.add("done");
+        btn.querySelector("span").textContent = "Zkopírováno";
 
-    recognition.onerror=event=>{
+        setTimeout(() => {
+          btn.classList.remove("done");
+          btn.querySelector("span").textContent = "Kopírovat";
+        }, 1800);
+      } catch {
+        notify("Kopírování se nepovedlo.");
+      }
+    });
 
-        console.log(
-            "Recognition error:",
-            event.error
-        );
+    pre.replaceWith(win);
+    win.append(bar, pre);
+  }
 
-        if(
-            event.error==="not-allowed"
-        ){
+  function saveSettings() {
+    try {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    } catch {}
+  }
 
-            running=false;
+  function applySettings() {
+    document.documentElement.classList.toggle("no-motion", !settings.motion);
+    $("#optTyping").checked = !!settings.typing;
+    $("#optMotion").checked = !!settings.motion;
+    $("#optSize").value = settings.size;
+    document.documentElement.style.setProperty("--fs", settings.size);
+  }
 
-            setStatus(
-                "Mikrofon nebyl povolen."
-            );
+  function loadConversations() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
 
-            startButton.disabled=false;
+      return Array.isArray(saved)
+        ? saved.filter(c => c && typeof c.id === "string" && Array.isArray(c.messages))
+        : [];
+    } catch {
+      return [];
+    }
+  }
 
-            startButton.textContent=
-                "🎤 Povolit mikrofon a spustit Ouška";
+  function saveConversations() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(conversations));
+    } catch {
+      notify("Historii se nepodařilo uložit. V prohlížeči může být plné úložiště.");
+    }
+  }
 
-            return;
+  let iconFrame = 0;
 
-        }
+  function icons() {
+    if (!window.lucide || iconFrame) return;
 
-        if(
-            event.error==="aborted"
-        ){
+    iconFrame = requestAnimationFrame(() => {
+      iconFrame = 0;
+      lucide.createIcons();
+    });
+  }
 
-            return;
+  function notify(message) {
+    toast.textContent = message;
+    toast.classList.add("show");
 
-        }
+    clearTimeout(notify.timer);
 
-    };
+    notify.timer = setTimeout(() => {
+      toast.classList.remove("show");
+    }, 3200);
+  }
 
+  function syncSend() {
+    const locked = Date.now() < rateLimitUntil;
 
-    recognition.onend=()=>{
+    promptBox.disabled = locked;
+    sendButton.disabled = locked || busy;
+    sendButton.classList.toggle("idle", !promptBox.value.trim());
+  }
 
-        /*
-        Pokud Ouško běží, znovu posloucháme.
-        Toto není nové žádání o povolení —
-        oprávnění už bylo uděleno.
-        */
+  function updateRateLimitBanner() {
+    const remaining = Math.max(0, rateLimitUntil - Date.now());
 
-        if(
-            running &&
-            !speaking
-        ){
+    if (!remaining) {
+      rateLimitUntil = 0;
+      rateLimitStartedAt = 0;
 
-            setTimeout(()=>{
+      try {
+        localStorage.removeItem(RATE_LIMIT_KEY);
+      } catch {}
 
-                try{
+      rateLimitBanner.classList.remove("show");
+      rateLimitBanner.style.setProperty("--rate-progress", "0");
+      rateLimitTime.textContent = "";
 
-                    recognition.start();
+      if (rateLimitTimer) clearInterval(rateLimitTimer);
+      rateLimitTimer = null;
 
-                }catch(e){
+      syncSend();
+      return;
+    }
 
-                    console.log(e);
+    const seconds = Math.ceil(remaining / 1000);
+    const total = Math.max(1, rateLimitUntil - rateLimitStartedAt);
+    const progress = Math.max(0, Math.min(100, (remaining / total) * 100));
 
-                }
+    rateLimitBanner.style.setProperty("--rate-progress", String(progress));
+    rateLimitTime.textContent = "Znovu můžeš psát přibližně za " + seconds + " s.";
+    rateLimitBanner.classList.add("show");
 
-            },300);
+    promptBox.disabled = true;
+    sendButton.disabled = true;
+  }
 
-        }
+      function startRateLimitCooldown(error) {
+    let seconds = 0;
+    const headers = error?.context?.headers || error?.headers || error?.context?.response?.headers;
 
-    };
+    if (headers) {
+      const retryAfter = headers.get?.("retry-after");
+      if (retryAfter) seconds = Number(retryAfter);
+    }
 
+    if (!seconds || !Number.isFinite(seconds)) seconds = 30;
 
-    return true;
+    rateLimitUntil = Date.now() + seconds * 1000;
+    updateRateLimitBanner();
 
-}
-
-
-/*
-==================================================
-  ČEKÁNÍ NA WAKE WORD
-==================================================
-*/
-
-function waitForWakeWord(){
-
-    if(!running) return;
-
-    listeningForCommand=false;
-
-    setStatus(
-        "Čekám na „Hey Ouško“...",
-        "ready"
-    );
-
-}
-
-
-/*
-==================================================
-  ZPRACOVÁNÍ PŘÍKAZU
-==================================================
-*/
-
-async function processCommand(text){
-
-    if(!text){
-
-        listeningForCommand=false;
-
+    const interval = setInterval(() => {
+      if (Date.now() >= rateLimitUntil) {
+        clearInterval(interval);
+        rateLimitUntil = 0;
+        updateRateLimitBanner();
         return;
+      }
 
+      updateRateLimitBanner();
+    }, 1000);
+  }
+
+  function updateRateLimitBanner() {
+    const banner = $("#rateLimitBanner");
+    if (!banner) return;
+
+    const remaining = Math.max(0, Math.ceil((rateLimitUntil - Date.now()) / 1000));
+
+    if (remaining > 0) {
+      banner.style.display = "flex";
+      banner.textContent = `Počkej ještě ${remaining} sekund.`;
+      sendButton.disabled = true;
+    } else {
+      banner.style.display = "none";
+      sendButton.disabled = false;
+    }
+  }
+
+  async function checkUserStatus() {
+    const { data, error } = await supabase
+      .from("AI")
+      .select("status, duvod")
+      .eq("id", "API")
+      .limit(1)
+      .maybeSingle();
+
+    if (error || !data) return null;
+
+    const state = String(data.status ?? "").trim().toLowerCase();
+    const reason = String(data.duvod ?? "").trim();
+
+    if (state === "off" || state === "0" || state === "false") {
+      return {
+        enabled: false,
+        reason: reason || "Služba je momentálně vypnutá."
+      };
     }
 
-    listeningForCommand=false;
+    return {
+      enabled: true,
+      reason: ""
+    };
+  }
 
-    setStatus(
-        "🧠 Ouško přemýšlí...",
-        "listening"
-    );
+  async function checkAccess() {
+    try {
+      const status = await checkUserStatus();
 
-    showAnswer(
-        "Přemýšlím... 🦊"
-    );
+      if (status && !status.enabled) {
+        showToast(status.reason);
+        return false;
+      }
 
+      return true;
+    } catch (error) {
+      console.error("Kontrola přístupu:", error);
+      return true;
+    }
+  }
 
-    let response;
+  function showToast(message) {
+    const toast = $("#toast");
+    if (!toast) return;
 
-    try{
+    toast.textContent = message;
+    toast.classList.add("show");
 
-        if(
-            typeof window.ouskoAI==="function"
-        ){
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => {
+      toast.classList.remove("show");
+    }, 3000);
+  }
 
-            response =
-                await window.ouskoAI(
-                    text
-                );
+  function saveConversations() {
+    try {
+      localStorage.setItem(
+        "ousko_conversations",
+        JSON.stringify(conversations)
+      );
+    } catch (error) {
+      console.error("Uložení konverzací:", error);
+      showToast("Konverzaci se nepodařilo uložit.");
+    }
+  }
 
-        }else{
+  function loadConversations() {
+    try {
+      const saved = localStorage.getItem("ousko_conversations");
+      conversations = saved ? JSON.parse(saved) : [];
 
-            response =
-                "Ouško AI se nepodařilo načíst.";
+      if (!Array.isArray(conversations)) conversations = [];
+    } catch (error) {
+      console.error("Načtení konverzací:", error);
+      conversations = [];
+    }
+  }
 
+  function currentConversation() {
+    return conversations.find(item => item.id === activeConversationId) || null;
+  }
+
+  function createConversation() {
+    const conversation = {
+      id: crypto.randomUUID(),
+      title: "Nový chat",
+      messages: [],
+      createdAt: Date.now(),
+      updatedAt: Date.now()
+    };
+
+    conversations.unshift(conversation);
+    activeConversationId = conversation.id;
+
+    saveConversations();
+    renderConversation();
+    renderSidebar();
+
+    return conversation;
+  }
+
+  function deleteConversation(id) {
+    conversations = conversations.filter(item => item.id !== id);
+
+    if (activeConversationId === id) {
+      activeConversationId = conversations[0]?.id || null;
+    }
+
+    saveConversations();
+    renderSidebar();
+    renderConversation();
+  }
+
+  function renameConversation(id, title) {
+    const conversation = conversations.find(item => item.id === id);
+    if (!conversation) return;
+
+    conversation.title = title.trim() || "Nový chat";
+    conversation.updatedAt = Date.now();
+
+    saveConversations();
+    renderSidebar();
+    renderConversation();
+  }
+
+  function renderSidebar() {
+    const list = $("#conversationList");
+    if (!list) return;
+
+    list.replaceChildren();
+
+    conversations.forEach(conversation => {
+      const item = document.createElement("button");
+      item.className = "conversation-item";
+
+      if (conversation.id === activeConversationId) {
+        item.classList.add("active");
+      }
+
+      const title = document.createElement("span");
+      title.className = "conversation-title";
+      title.textContent = conversation.title;
+
+      const deleteButton = document.createElement("button");
+      deleteButton.className = "conversation-delete";
+      deleteButton.type = "button";
+      deleteButton.setAttribute("aria-label", "Smazat konverzaci");
+      deleteButton.innerHTML = '<i data-lucide="trash-2"></i>';
+
+      item.appendChild(title);
+      item.appendChild(deleteButton);
+
+      item.addEventListener("click", event => {
+        if (event.target.closest(".conversation-delete")) return;
+
+        activeConversationId = conversation.id;
+        renderSidebar();
+        renderConversation();
+        closeSidebar();
+      });
+
+      deleteButton.addEventListener("click", event => {
+        event.stopPropagation();
+        deleteConversation(conversation.id);
+      });
+
+      list.appendChild(item);
+    });
+
+    icons();
+  }
+
+  function renderConversation(animateLast = false) {
+    const conversation = currentConversation();
+    chat.replaceChildren();
+
+    if (!conversation || !conversation.messages.length) {
+      chat.classList.remove("active");
+      welcome.style.display = "block";
+      $("#topTitle").textContent = "Nový chat";
+      return;
+    }
+
+    welcome.style.display = "none";
+    chat.classList.add("active");
+    $("#topTitle").textContent = conversation.title;
+
+    conversation.messages.forEach((message, index) => {
+      const messageElement = document.createElement("div");
+      messageElement.className = `message ${message.role}`;
+
+      if (animateLast && index === conversation.messages.length - 1) {
+        messageElement.classList.add("animate");
+      }
+
+      const content = document.createElement("div");
+      content.className = "message-content";
+
+      if (message.role === "assistant") {
+        content.innerHTML = marked.parse(message.content || "");
+      } else {
+        content.textContent = message.content || "";
+      }
+
+      messageElement.appendChild(content);
+      chat.appendChild(messageElement);
+    });
+
+    chat.scrollTop = chat.scrollHeight;
+    icons();
+  }
+
+  function closeSidebar() {
+    sidebar.classList.remove("open");
+    sidebarOverlay.classList.remove("show");
+  }
+
+  function openSidebar() {
+    sidebar.classList.add("open");
+    sidebarOverlay.classList.add("show");
+  }
+
+  function updateConversationTitle(conversation, firstMessage) {
+    if (!conversation || conversation.messages.length > 1) return;
+
+    const title = firstMessage.trim().replace(/\s+/g, " ");
+    conversation.title = title.length > 32
+      ? `${title.slice(0, 32)}…`
+      : title;
+
+    conversation.updatedAt = Date.now();
+    saveConversations();
+    renderSidebar();
+  }
+
+  function addMessage(role, content) {
+    const conversation = currentConversation() || createConversation();
+
+    const message = {
+      role,
+      content,
+      timestamp: Date.now()
+    };
+
+    conversation.messages.push(message);
+    conversation.updatedAt = Date.now();
+
+    saveConversations();
+    renderConversation(true);
+
+    return message;
+  }
+
+  function setLoading(loading) {
+    isLoading = loading;
+    sendButton.disabled = loading || Date.now() < rateLimitUntil;
+    input.disabled = loading;
+
+    if (loading) {
+      sendButton.innerHTML = '<i data-lucide="loader-circle"></i>';
+      sendButton.classList.add("loading");
+    } else {
+      sendButton.innerHTML = '<i data-lucide="arrow-up"></i>';
+      sendButton.classList.remove("loading");
+    }
+
+    icons();
+  }
+
+  function showTypingIndicator() {
+    const indicator = document.createElement("div");
+    indicator.className = "message assistant typing-indicator";
+    indicator.id = "typingIndicator";
+    indicator.innerHTML = `
+      <div class="typing-dots">
+        <span></span><span></span><span></span>
+      </div>
+    `;
+
+    chat.appendChild(indicator);
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  function removeTypingIndicator() {
+    $("#typingIndicator")?.remove();
+  }
+
+      function startRateLimitCooldown(error) {
+    let seconds = 0;
+    const headers = error?.context?.headers || error?.headers || error?.context?.response?.headers;
+    const message = String(error?.message || error?.context?.message || "");
+
+    try {
+      const retryAfter = headers?.get?.("retry-after");
+      if (retryAfter) {
+        const parsed = Number(retryAfter);
+        seconds = Number.isFinite(parsed) ? parsed : Math.max(0, (Date.parse(retryAfter) - Date.now()) / 1000);
+      }
+
+      if (!seconds) {
+        const reset = headers?.get?.("x-ratelimit-reset-requests") || headers?.get?.("x-ratelimit-reset-tokens");
+        if (reset) {
+          const match = String(reset).match(/(\d+(?:\.\d+)?)\s*(ms|s|m)?/i);
+          if (match) seconds = Number(match[1]) * (match[2]?.toLowerCase() === "ms" ? 0.001 : match[2]?.toLowerCase() === "m" ? 60 : 1);
+        }
+      }
+
+      if (!seconds && message) {
+        const patterns = [
+          /(?:try again|retry|available|reset)(?:\s+in)?\s*[:=]?\s*(\d+(?:\.\d+)?)\s*(ms|milliseconds?|s|sec(?:onds?)?|m|minutes?)?/i,
+          /(?:in|after)\s+(\d+(?:\.\d+)?)\s*(ms|milliseconds?|s|sec(?:onds?)?|m|minutes?)/i,
+          /\b(\d+(?:\.\d+)?)\s*(ms|milliseconds?|s|sec(?:onds?)?|m|minutes?)\b/i
+        ];
+        for (const pattern of patterns) {
+          const match = message.match(pattern);
+          if (!match) continue;
+          const unit = (match[2] || "s").toLowerCase();
+          const multiplier = unit.startsWith("ms") || unit.startsWith("millisecond") ? 0.001
+            : unit === "m" || unit.startsWith("minute") ? 60 : 1;
+          seconds = Number(match[1]) * multiplier;
+          if (seconds > 0) break;
+        }
+      }
+    } catch {}
+
+    seconds = Math.min(3600, Math.max(1, Math.ceil(seconds || 60)));
+    rateLimitStartedAt = Date.now();
+    rateLimitUntil = rateLimitStartedAt + seconds * 1000;
+    try { localStorage.setItem(RATE_LIMIT_KEY, String(rateLimitUntil)); } catch {}
+    updateRateLimitBanner();
+    if (rateLimitTimer) clearInterval(rateLimitTimer);
+    rateLimitTimer = setInterval(updateRateLimitBanner, 250);
+  }
+
+  if (rateLimitUntil > Date.now()) {
+    rateLimitStartedAt = Date.now();
+    updateRateLimitBanner();
+    rateLimitTimer = setInterval(updateRateLimitBanner, 250);
+  } else if (rateLimitUntil) {
+    rateLimitUntil = 0;
+    try { localStorage.removeItem(RATE_LIMIT_KEY); } catch {}
+  }
+
+  function typeReply(el, text) {
+    setMarkdown(el, text, true);
+    if (!settings.typing) return Promise.resolve();
+
+    return new Promise(resolve => {
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      let n;
+
+      while ((n = walker.nextNode())) if (n.nodeValue) nodes.push([n, n.nodeValue]);
+      nodes.forEach(([node]) => { node.nodeValue = ""; });
+
+      const total = nodes.reduce((a, [, t]) => a + t.length, 0);
+      const perFrame = Math.max(2, Math.ceil(total / 200));
+      const caret = document.createElement("span");
+      caret.className = "caret";
+      let ni = 0, ci = 0;
+
+      const step = () => {
+        let budget = perFrame;
+
+        while (budget > 0 && ni < nodes.length) {
+          const [node, full] = nodes[ni];
+          const take = Math.min(budget, full.length - ci);
+          ci += take;
+          budget -= take;
+          node.nodeValue = full.slice(0, ci);
+
+          if (ci >= full.length) {
+            ni++;
+            ci = 0;
+          }
         }
 
-    }catch(error){
+        if (ni < nodes.length) {
+          const cur = nodes[ni][0];
+          cur.parentNode.insertBefore(caret, cur.nextSibling);
+          if (stick) chat.scrollTop = chat.scrollHeight;
+          requestAnimationFrame(step);
+        } else {
+          caret.remove();
+          if (stick) chat.scrollTop = chat.scrollHeight;
+          resolve();
+        }
+      };
 
-        console.error(error);
+      requestAnimationFrame(step);
+    });
+  }
 
-        response =
-            "Promiň, něco se pokazilo. 🦊";
+  function currentConversation() {
+    return conversations.find(c => c.id === activeId) || null;
+  }
 
+  function makeId() {
+    return (window.crypto && crypto.randomUUID)
+      ? crypto.randomUUID()
+      : String(Date.now()) + Math.random().toString(16).slice(2);
+  }
+
+  function newConversation() {
+    if (busy) return notify("Počkej, až Ouško dopoví.");
+
+    const conversation = {
+      id: makeId(),
+      title: "Nový chat",
+      updatedAt: Date.now(),
+      messages: []
+    };
+
+    conversations.unshift(conversation);
+    activeId = conversation.id;
+    saveConversations();
+    renderHistory();
+    renderConversation();
+    closeSidebar();
+    promptBox.focus();
+  }
+
+  function selectConversation(id) {
+    if (busy) return;
+    activeId = id;
+    renderHistory();
+    renderConversation();
+    closeSidebar();
+  }
+
+  function deleteConversation(id) {
+    if (busy && activeId === id) return notify("Počkej, až Ouško dopoví.");
+
+    conversations = conversations.filter(c => c.id !== id);
+    if (activeId === id) activeId = null;
+
+    saveConversations();
+    renderHistory();
+    renderConversation();
+  }
+
+  function renderHistory() {
+    historyList.replaceChildren();
+
+    if (!conversations.length) {
+      const empty = document.createElement("div");
+      empty.className = "history-empty";
+      empty.textContent = "Zatím tu nejsou žádné konverzace.";
+      historyList.append(empty);
+      return;
     }
 
+    [...conversations].sort((a,b) => b.updatedAt - a.updatedAt).forEach(item => {
+      const row = document.createElement("div");
+      row.className = "history-item" + (item.id === activeId ? " active" : "");
 
-    showAnswer(response);
+      const select = document.createElement("button");
+      select.className = "history-select";
+      select.title = item.title || "Nový chat";
 
-    await speak(response);
+      const ic = document.createElement("i");
+      ic.setAttribute("data-lucide", "message-square");
 
-}
+      const label = document.createElement("span");
+      label.textContent = item.title || "Nový chat";
 
+      select.append(ic, label);
+      select.addEventListener("click", () => selectConversation(item.id));
 
-/*
-==================================================
-  SPUŠTĚNÍ
-==================================================
-*/
+      const remove = document.createElement("button");
+      remove.className = "delete-chat";
+      remove.type = "button";
+      remove.title = "Smazat konverzaci";
+      remove.setAttribute("aria-label", "Smazat konverzaci");
+      remove.innerHTML = '<i data-lucide="trash-2"></i>';
+      remove.addEventListener("click", e => {
+        e.stopPropagation();
+        deleteConversation(item.id);
+      });
 
-async function startOusko(){
+      row.append(select, remove);
+      historyList.append(row);
+    });
 
-    if(running) return;
+    icons();
+  }
 
-    if(!recognition){
+  function renderConversation(animateLast = false) {
+    const conversation = currentConversation();
+    chat.replaceChildren();
 
-        const ok =
-            createRecognition();
-
-        if(!ok) return;
-
+    if (!conversation || !conversation.messages.length) {
+      chat.classList.remove("active");
+      welcome.style.display = "block";
+      $("#topTitle").textContent = "Nový chat";
+      return;
     }
 
+    welcome.style.display = "none";
+    chat.classList.add("active");
+    $("#topTitle").textContent = conversation.title;
 
-    /*
-    První spuštění musí být vyvolané
-    kliknutím uživatele.
-    Tady prohlížeč požádá o mikrofon.
-    */
+    conversation.messages.forEach((message, idx, all) =>
+      appendMessage(
+        message.role,
+        message.content,
+        message.error,
+        animateLast && idx === all.length - 1
+      )
+    );
 
-    try{
+    chat.scrollTop = chat.scrollHeight;
+  }
 
-        running=true;
+  function appendMessage(role, text, isError = false, animate = true) {
+    const wrap = document.createElement("div");
+    wrap.className = "message " + role + (isError ? " error" : "") + (animate ? "" : " still");
 
-        listeningForCommand=false;
+    const avatar = document.createElement("div");
+    avatar.className = "avatar";
+    avatar.innerHTML = role === "user"
+      ? '<i data-lucide="user-round"></i>'
+      : '<i data-lucide="paw-print"></i>';
 
-        setStatus(
-            "Spouštím Ouška...",
-            "ready"
-        );
+    const bubble = document.createElement("div");
+    bubble.className = "bubble";
 
-        startButton.disabled=true;
-
-        startButton.textContent=
-            "🦊 Ouško běží";
-
-        recognition.start();
-
-    }catch(error){
-
-        console.error(error);
-
-        running=false;
-
-        startButton.disabled=false;
-
-        startButton.textContent=
-            "🎤 Povolit mikrofon a spustit Ouška";
-
-        setStatus(
-            "Nepodařilo se spustit mikrofon."
-        );
-
+    if (role === "assistant" && !isError && text) {
+      setMarkdown(bubble, text, true);
+    } else {
+      bubble.textContent = text;
     }
 
-}
+    wrap.append(avatar, bubble);
+    chat.append(wrap);
+    icons();
+    chat.scrollTop = chat.scrollHeight;
 
+    return wrap;
+  }
 
-startButton.addEventListener(
-    "click",
-    startOusko
-);
+  function setBusy(value) {
+    busy = value;
+    sendButton.disabled = value || Date.now() < rateLimitUntil;
+  }
 
+  async function ensureSupabaseSession() {
+    if (!supabaseClient) {
+      throw new Error("Nepodařilo se načíst připojení. Obnov stránku a zkus to znovu.");
+    }
 
-/*
-==================================================
-  STARTOVNÍ NASTAVENÍ
-==================================================
-*/
+    const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
 
-setStatus(
-    "Mikrofon není povolen"
-);
+    if (sessionError) {
+      throw new Error("Nepodařilo se ověřit připojení k serveru.");
+    }
 
+    if (sessionData.session) return sessionData.session;
+
+    const { data, error } = await supabaseClient.auth.signInAnonymously();
+
+    if (error) {
+      if (/anonymous|disabled|not enabled/i.test(error.message || "")) {
+        throw new Error("V Supabase je potřeba povolit anonymní přihlášení. Zatím nic dalšího nenastavuj.");
+      }
+
+      throw new Error("Přihlášení k serveru se nepodařilo: " + (error.message || "neznámá chyba"));
+    }
+
+    if (!data.session) {
+      throw new Error("Server nevytvořil přihlašovací relaci.");
+    }
+
+    return data.session;
+  }
+
+  async function checkOuskoStatus() {
+    if (!supabaseClient) return null;
+
+    try {
+      const { data, error } = await supabaseClient
+        .from("status")
+        .select("status, duvod")
+        .limit(1)
+        .maybeSingle();
+
+      if (error || !data) return null;
+
+      const state = String(data.status ?? "").trim().toLowerCase();
+      if (state === "on") return null;
+
+      if (state === "off") {
+        const reason = String(data.duvod ?? "").trim().toLowerCase();
+
+        if (reason === "rebuild") return "Ouško právě provádí kontrolu a pracuje se systémem.";
+        if (reason === "error") return "Ouško má přestávku kvůli chybě.";
+        if (reason === "bedtime") return "Ouško má přestávku a odpočívá.";
+      }
+
+      return null;
+    } catch {
+      return null;
+    }
+  }
+
+  function shortErrorCode(error) {
+    const status = Number(error?.status || error?.context?.status || error?.cause?.status);
+    if (status >= 400 && status <= 599) return status;
+
+    const message = String(error?.message || "");
+    const http = message.match(/\b(?:HTTP|status|error)\s*[: ]?\s*(4\d\d|5\d\d)\b/i);
+    if (http) return Number(http[1]);
+
+    if (/rate.?limit|too many requests|token.{0,30}limit|limit.{0,30}token|quota|requests per minute/i.test(message)) return 429;
+
+        async function streamOuskoReply(accessToken, messages, onChunk) {
+    const response = await fetch(SUPABASE_URL + "/functions/v1/ousko-chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_PUBLISHABLE_KEY,
+        "Authorization": "Bearer " + accessToken
+      },
+      body: JSON.stringify({ messages, stream: true })
+    });
+
+    if (!response.ok) {
+      let payload = {};
+      try { payload = await response.json(); } catch {}
+      const error = new Error(payload.error || "Server neodpověděl.");
+      error.status = response.status;
+      error.headers = response.headers;
+      throw error;
+    }
+
+    if (!response.body) throw new Error("Server neposlal stream odpovědi.");
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "", output = "";
+
+    const consume = block => {
+      const data = block.split("\n")
+        .filter(line => line.startsWith("data:"))
+        .map(line => line.slice(5).trim())
+        .join("\n");
+
+      if (!data || data === "[DONE]") return;
+
+      let event;
+      try { event = JSON.parse(data); } catch { return; }
+
+      if (event.type === "error") {
+        throw new Error(event.error?.message || "Ouško nemohlo dokončit odpověď.");
+      }
+
+      if (
+        event.type === "content_block_delta" &&
+        event.delta?.type === "text_delta" &&
+        typeof event.delta.text === "string"
+      ) {
+        output += event.delta.text;
+        onChunk(output);
+      }
+    };
+
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+
+      buffer += decoder.decode(value, { stream: true });
+      let boundary;
+
+      while ((boundary = buffer.indexOf("\n\n")) !== -1) {
+        const block = buffer.slice(0, boundary);
+        buffer = buffer.slice(boundary + 2);
+        consume(block);
+      }
+    }
+
+    buffer += decoder.decode();
+    if (buffer.trim()) consume(buffer);
+
+    return output;
+  }
+
+  /* HLASOVÝ REŽIM – CARTESIA PETR */
+
+  const CARTESIA_VOICE_ID = "89266bab-6e15-455d-8654-e18c440b0656";
+  const VOICE_FUNCTION_URL = SUPABASE_URL + "/functions/v1/ousko-voice";
+
+  let voiceEnabled = false;
+  let recognition = null;
+  let currentAudio = null;
+  let voiceObjectUrl = null;
+  let voiceRequestId = 0;
+
+  function cleanVoiceText(text) {
+    return String(text || "")
+      .replace(/```[\s\S]*?```/g, " ")
+      .replace(/`([^`]*)`/g, "$1")
+      .replace(/!\[.*?\]\(.*?\)/g, " ")
+      .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+      .replace(/[#*_~>|]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function stopVoicePlayback() {
+    voiceRequestId++;
+
+    if (currentAudio) {
+      currentAudio.pause();
+      currentAudio.currentTime = 0;
+      currentAudio = null;
+    }
+
+    if (voiceObjectUrl) {
+      URL.revokeObjectURL(voiceObjectUrl);
+      voiceObjectUrl = null;
+    }
+  }
+
+  async function speakCartesia(text) {
+    if (!voiceEnabled || !text) return;
+
+    const cleanText = cleanVoiceText(text);
+    if (!cleanText) return;
+
+    stopVoicePlayback();
+    const requestId = voiceRequestId;
+
+    try {
+      const sessionResult = await supabaseClient.auth.getSession();
+      const accessToken = sessionResult.data?.session?.access_token;
+
+      if (!accessToken) throw new Error("Chybí přihlášení k hlasové službě.");
+
+      const response = await fetch(VOICE_FUNCTION_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_PUBLISHABLE_KEY,
+          "Authorization": "Bearer " + accessToken
+        },
+        body: JSON.stringify({
+          text: cleanText,
+          voice_id: CARTESIA_VOICE_ID
+        })
+      });
+
+      if (!response.ok) {
+        let details = "";
+        try {
+          const data = await response.json();
+          details = data.error || data.message || "";
+        } catch {}
+
+        throw new Error(details || "Hlasová služba vrátila chybu " + response.status);
+      }
+
+      const audioBlob = await response.blob();
+
+      if (requestId !== voiceRequestId || !voiceEnabled) return;
+
+      voiceObjectUrl = URL.createObjectURL(audioBlob);
+      currentAudio = new Audio(voiceObjectUrl);
+
+      currentAudio.addEventListener("ended", () => {
+        if (voiceObjectUrl) URL.revokeObjectURL(voiceObjectUrl);
+        voiceObjectUrl = null;
+        currentAudio = null;
+      }, { once: true });
+
+      await currentAudio.play();
+    } catch (error) {
+      console.error("Cartesia hlas:", error);
+      notify("Hlas se nepodařilo přehrát: " + error.message);
+    }
+  }
+
+  function updateVoiceButton() {
+    const button = $("#voiceToggle");
+    if (!button) return;
+
+    button.classList.toggle("active", voiceEnabled);
+    button.setAttribute("aria-pressed", String(voiceEnabled));
+
+    const icon = button.querySelector("[data-lucide]");
+    if (icon) {
+      icon.setAttribute("data-lucide", voiceEnabled ? "volume-2" : "volume-x");
+      icons();
+    }
+
+    button.title = voiceEnabled
+      ? "Vypnout hlasový režim"
+      : "Zapnout hlasový režim";
+  }
+
+  function stopListening() {
+    if (recognition) {
+      try { recognition.stop(); } catch {}
+    }
+
+    recognition = null;
+    $("#voiceListening")?.classList.remove("active");
+  }
+
+  function startListening() {
+    const SpeechRecognition =
+      window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+      notify("Tento prohlížeč nepodporuje rozpoznávání řeči.");
+      return;
+    }
+
+    if (recognition) {
+      stopListening();
+      return;
+    }
+
+    const instance = new SpeechRecognition();
+    instance.lang = "cs-CZ";
+    instance.continuous = false;
+    instance.interimResults = true;
+    instance.maxAlternatives = 1;
+
+    recognition = instance;
+    let finalTranscript = "";
+
+    instance.onstart = () => {
+      $("#voiceListening")?.classList.add("active");
+      notify("Ouško poslouchá…");
+    };
+
+    instance.onresult = event => {
+      let interim = "";
+
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const transcript = event.results[i][0].transcript;
+
+        if (event.results[i].isFinal) {
+          finalTranscript += transcript;
+        } else {
+          interim += transcript;
+        }
+      }
+
+      const preview = $("#voiceTranscript");
+      if (preview) preview.textContent = finalTranscript + interim;
+    };
+
+    instance.onerror = event => {
+      console.error("Rozpoznávání řeči:", event.error);
+      if (event.error !== "no-speech" && event.error !== "aborted") {
+        notify("Mikrofon: " + event.error);
+      }
+    };
+
+    instance.onend = () => {
+      recognition = null;
+      $("#voiceListening")?.classList.remove("active");
+
+      const transcript = finalTranscript.trim();
+      if (transcript) sendMessage(transcript);
+    };
+
+    try {
+      instance.start();
+    } catch (error) {
+      recognition = null;
+      notify("Mikrofon se nepodařilo spustit.");
+    }
+  }
+
+  function toggleVoice() {
+    voiceEnabled = !voiceEnabled;
+
+    if (!voiceEnabled) {
+      stopListening();
+      stopVoicePlayback();
+    }
+
+    updateVoiceButton();
+    notify(voiceEnabled
+      ? "Hlasový režim zapnutý."
+      : "Hlasový režim vypnutý.");
+  }
+
+  $("#voiceToggle")?.addEventListener("click", toggleVoice);
+  $("#voiceMic")?.addEventListener("click", startListening);
+  $("#voiceStop")?.addEventListener("click", () => {
+    stopListening();
+    stopVoicePlayback();
+  });
+
+  updateVoiceButton();
+
+  /* ODESÍLÁNÍ ZPRÁV */
+
+  async function sendMessage(text) {
+    const value = text.trim();
+
+    if (!value || busy || Date.now() < rateLimitUntil) {
+      updateRateLimitBanner();
+      return;
+    }
+
+    if (settings.motion && getComputedStyle(welcome).display !== "none") {
+      busy = true;
+      welcome.classList.add("leaving");
+      await new Promise(resolve => setTimeout(resolve, 320));
+      welcome.classList.remove("leaving");
+      busy = false;
+    }
+
+    if (!activeId || !currentConversation()) {
+      const conversation = {
+        id: makeId(),
+        title: "Nový chat",
+        updatedAt: Date.now(),
+        messages: []
+      };
+
+      conversations.unshift(conversation);
+      activeId = conversation.id;
+    }
+
+    const conversation = currentConversation();
+    conversation.messages.push({ role: "user", content: value });
+
+    if (conversation.title === "Nový chat") {
+      conversation.title =
+        value.replace(/\s+/g, " ").slice(0, 42) +
+        (value.length > 42 ? "…" : "");
+    }
+
+    conversation.updatedAt = Date.now();
+    saveConversations();
+    renderHistory();
+
+    promptBox.value = "";
+    promptBox.style.height = "auto";
+    syncSend();
+    renderConversation(true);
+
+    const typing = appendMessage("assistant", "");
+    typing.querySelector(".bubble").innerHTML =
+      '<span class="typing"><i></i><i></i><i></i></span>';
+
+    setBusy(true);
+
+    try {
+      await ensureSupabaseSession();
+
+      const statusMessage = await checkOuskoStatus();
+
+      if (statusMessage) {
+        typing.remove();
+        notify(statusMessage);
+        return;
+      }
+
+      const messages = conversation.messages
+        .filter(message =>
+          ["user", "assistant"].includes(message.role) && !message.error
+        )
+        .map(message => ({
+          role: message.role,
+          content: message.content
+        }));
+
+      if (messages[0]?.role === "assistant") messages.shift();
+
+      const ctx = memoryContext();
+
+      if (ctx && messages.length) {
+        messages[0].content =
+          ctx + messages[0].content.slice(0, 8000 - ctx.length);
+      }
+
+      const session = await supabaseClient.auth.getSession();
+
+      if (session.error || !session.data?.session?.access_token) {
+        throw new Error("Nepodařilo se ověřit připojení k serveru.");
+      }
+
+      const bubble = typing.querySelector(".bubble");
+      bubble.replaceChildren();
+
+      const streamContent = document.createElement("div");
+      streamContent.className = "stream-content";
+
+      const streamDots = document.createElement("span");
+      streamDots.className = "typing stream-typing";
+      streamDots.innerHTML = "<i></i><i></i><i></i>";
+
+      bubble.append(streamContent, streamDots);
+
+      const streamed = await streamOuskoReply(
+        session.data.session.access_token,
+        messages,
+        partial => {
+          setMarkdown(streamContent, partial, false);
+          bubble.append(streamDots);
+          if (stick) chat.scrollTop = chat.scrollHeight;
+        }
+      );
+
+      const reply = extractMemory(streamed.trim());
+
+      if (!reply) throw new Error("Ouško zatím neposlalo odpověď.");
+
+      conversation.messages.push({
+        role: "assistant",
+        content: reply
+      });
+
+      conversation.updatedAt = Date.now();
+      saveConversations();
+
+      setMarkdown(streamContent, reply, true);
+      streamDots.remove();
+      renderHistory();
+
+      if (voiceEnabled) {
+        speakCartesia(reply);
+      }
+
+    } catch (error) {
+      typing.remove();
+
+      const code = shortErrorCode(error);
+
+      if (code === 429) {
+        startRateLimitCooldown(error);
+      } else {
+        const message = "Chyba " + code;
+
+        conversation.messages.push({
+          role: "assistant",
+          content: message,
+          error: true
+        });
+
+        conversation.updatedAt = Date.now();
+        saveConversations();
+        renderHistory();
+        appendMessage("assistant", message, true);
+      }
+
+      console.error("Chyba OuškoAI:", error);
+
+    } finally {
+      setBusy(false);
+      chat.scrollTop = chat.scrollHeight;
+    }
+  }
+
+  /* OVLÁDÁNÍ A NASTAVENÍ */
+
+  const appEl = $(".app");
+  const isMobile = () => window.innerWidth <= 720;
+
+  function openSidebar() {
+    sidebar.classList.add("open");
+    backdrop.classList.add("show");
+  }
+
+  function closeSidebar() {
+    sidebar.classList.remove("open");
+    backdrop.classList.remove("show");
+  }
+
+  function toggleSidebar() {
+    if (isMobile()) {
+      return sidebar.classList.contains("open")
+        ? closeSidebar()
+        : openSidebar();
+    }
+
+    appEl.classList.toggle("collapsed");
+  }
+
+  function hideSidebar() {
+    if (isMobile()) closeSidebar();
+    else appEl.classList.add("collapsed");
+  }
+
+  const settingsModal = $("#apiModal");
+
+  $("#apiSettings").addEventListener("click", () =>
+    $("#apiModal").classList.add("show")
+  );
+
+  $("#closeApiModal").addEventListener("click", () =>
+    $("#apiModal").classList.remove("show")
+  );
+
+  $("#apiModal").addEventListener("click", event => {
+    if (event.target.id === "apiModal") {
+      $("#apiModal").classList.remove("show");
+    }
+  });
+
+  $("#newChat").addEventListener("click", newConversation);
+  $("#menu").addEventListener("click", toggleSidebar);
+  $("#collapse").addEventListener("click", hideSidebar);
+  $("#topNew").addEventListener("click", newConversation);
+
+  $("#sideSettings").addEventListener("click", () => {
+    closeSidebar();
+    settingsModal.classList.add("show");
+  });
+
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      settingsModal.classList.remove("show");
+    }
+  });
+
+  $("#optTyping").addEventListener("change", event => {
+    settings.typing = event.target.checked;
+    saveSettings();
+  });
+
+  $("#optMotion").addEventListener("change", event => {
+    settings.motion = event.target.checked;
+    saveSettings();
+    applySettings();
+  });
+
+  $("#clearMem").addEventListener("click", () => {
+    memory = [];
+    saveMemory();
+    applyMemory();
+    notify("Paměť byla smazána.");
+  });
+
+  $("#optSize").addEventListener("change", event => {
+    settings.size = event.target.value;
+    saveSettings();
+    applySettings();
+  });
+
+  sendButton.addEventListener("pointerdown", event => event.preventDefault());
+
+  chat.addEventListener("scroll", () => {
+    stick = chat.scrollHeight - chat.scrollTop - chat.clientHeight < 140;
+  }, { passive: true });
+
+  if (window.visualViewport) {
+    const vv = window.visualViewport;
+
+    const fit = () => {
+      document.documentElement.style.setProperty("--appH", vv.height + "px");
+      window.scrollTo(0, 0);
+      if (stick) chat.scrollTop = chat.scrollHeight;
+    };
+
+    vv.addEventListener("resize", fit);
+    vv.addEventListener("scroll", () => window.scrollTo(0, 0));
+    fit();
+  }
+
+  let armed = false;
+
+  $("#clearAll").addEventListener("click", () => {
+    if (busy) return notify("Počkej, až Ouško dopoví.");
+
+    const hint = $("#clearAll small");
+
+    if (!armed) {
+      armed = true;
+      hint.textContent = "Klikni znovu pro potvrzení";
+
+      setTimeout(() => {
+        armed = false;
+        hint.textContent = "Nelze vrátit zpět";
+      }, 3000);
+
+      return;
+    }
+
+    armed = false;
+    hint.textContent = "Nelze vrátit zpět";
+    conversations = [];
+    activeId = null;
+
+    saveConversations();
+    renderHistory();
+    renderConversation();
+    settingsModal.classList.remove("show");
+    notify("Konverzace byly smazány.");
+  });
+
+  backdrop.addEventListener("click", closeSidebar);
+
+  $("#form").addEventListener("submit", event => {
+    event.preventDefault();
+    sendMessage(promptBox.value);
+  });
+
+  promptBox.addEventListener("input", () => {
+    promptBox.style.height = "auto";
+    promptBox.style.height =
+      Math.min(promptBox.scrollHeight, 160) + "px";
+    syncSend();
+  });
+
+  promptBox.addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      $("#form").requestSubmit();
+    }
+  });
+
+  document.querySelectorAll(".suggestion").forEach(button => {
+    button.addEventListener("click", () => sendMessage(button.textContent));
+  });
+
+  renderHistory();
+
+  if (conversations.length) {
+    selectConversation(
+      [...conversations].sort((a, b) => b.updatedAt - a.updatedAt)[0].id
+    );
+  }
+
+  applySettings();
+  applyMemory();
+  icons();
+  syncSend();
+
+  if (window.innerWidth > 720) promptBox.focus();
 </script>
-
 </body>
 </html>
